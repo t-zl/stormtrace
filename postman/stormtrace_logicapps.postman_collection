@@ -1,0 +1,333 @@
+{
+  "info": {
+    "_postman_id": "ede15b63-a5f3-47af-888b-ddd7c2688f58",
+    "name": "Logic Apps",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "58658445",
+    "_collection_link": "https://go.postman.co/collection/58658445-ede15b63-a5f3-47af-888b-ddd7c2688f58?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "RUPS - Create Report",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "File",
+              "type": "file",
+              "src": [
+                "/C:/Users/thomas/Pictures/wist/1.jpeg"
+              ]
+            },
+            {
+              "key": "fileName",
+              "value": "flooded-road.jpg",
+              "type": "text"
+            },
+            {
+              "key": "contentType",
+              "value": "image/jpeg",
+              "type": "text"
+            },
+            {
+              "key": "mediaType",
+              "value": "image",
+              "type": "text"
+            },
+            {
+              "key": "pk",
+              "value": "belfast",
+              "type": "text"
+            },
+            {
+              "key": "userID",
+              "value": "anon-001",
+              "type": "text"
+            },
+            {
+              "key": "userName",
+              "value": "Test Resident",
+              "type": "text"
+            },
+            {
+              "key": "category",
+              "value": "flooded-road",
+              "type": "text"
+            },
+            {
+              "key": "description",
+              "value": "Flood on lisbrun rd",
+              "type": "text"
+            },
+            {
+              "key": "lat",
+              "value": "78.5730",
+              "type": "text"
+            },
+            {
+              "key": "lng",
+              "value": "-7.9480",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "https://prod-28.germanywestcentral.logic.azure.com:443/workflows/6456482dbdbd4870ab7a778c306343d6/triggers/When_an_HTTP_request_is_received/paths/invoke?api-version=2016-10-01&sp=%2Ftriggers%2FWhen_an_HTTP_request_is_received%2Frun&sv=1.0&sig=FC7WvxHalWW-CzfTOSMkHmY42k1SJ2MIihLE9569SCk",
+          "protocol": "https",
+          "host": [
+            "prod-28",
+            "germanywestcentral",
+            "logic",
+            "azure",
+            "com"
+          ],
+          "port": "443",
+          "path": [
+            "workflows",
+            "6456482dbdbd4870ab7a778c306343d6",
+            "triggers",
+            "When_an_HTTP_request_is_received",
+            "paths",
+            "invoke"
+          ],
+          "query": [
+            {
+              "key": "api-version",
+              "value": "2016-10-01"
+            },
+            {
+              "key": "sp",
+              "value": "%2Ftriggers%2FWhen_an_HTTP_request_is_received%2Frun"
+            },
+            {
+              "key": "sv",
+              "value": "1.0"
+            },
+            {
+              "key": "sig",
+              "value": "FC7WvxHalWW-CzfTOSMkHmY42k1SJ2MIihLE9569SCk"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "RAR - Retrieve All Reports",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://prod-27.germanywestcentral.logic.azure.com:443/workflows/ab456a469c2642a592ad1b58ddddae91/triggers/When_an_HTTP_request_is_received/paths/invoke?api-version=2016-10-01&sp=%2Ftriggers%2FWhen_an_HTTP_request_is_received%2Frun&sv=1.0&sig=W4LI7BpfiarrKK7cUcTLamPmkzIMR8lT20LH4FPqkmU",
+          "protocol": "https",
+          "host": [
+            "prod-27",
+            "germanywestcentral",
+            "logic",
+            "azure",
+            "com"
+          ],
+          "port": "443",
+          "path": [
+            "workflows",
+            "ab456a469c2642a592ad1b58ddddae91",
+            "triggers",
+            "When_an_HTTP_request_is_received",
+            "paths",
+            "invoke"
+          ],
+          "query": [
+            {
+              "key": "api-version",
+              "value": "2016-10-01"
+            },
+            {
+              "key": "sp",
+              "value": "%2Ftriggers%2FWhen_an_HTTP_request_is_received%2Frun"
+            },
+            {
+              "key": "sv",
+              "value": "1.0"
+            },
+            {
+              "key": "sig",
+              "value": "W4LI7BpfiarrKK7cUcTLamPmkzIMR8lT20LH4FPqkmU"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "ROR - Retrieve One Report",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://prod-07.germanywestcentral.logic.azure.com/workflows/dc04c98426cf41eb9e26648b7a819e0b/triggers/When_an_HTTP_request_is_received/paths/invoke/reports/{{id}}?api-version=2016-10-01&sp=%2Ftriggers%2FWhen_an_HTTP_request_is_received%2Frun&sv=1.0&sig=IzasKJK6TwyAtf3LX_NnVVJzFmfl77q62GH_hsF-Lg4&pk=belfast",
+          "protocol": "https",
+          "host": [
+            "prod-07",
+            "germanywestcentral",
+            "logic",
+            "azure",
+            "com"
+          ],
+          "path": [
+            "workflows",
+            "dc04c98426cf41eb9e26648b7a819e0b",
+            "triggers",
+            "When_an_HTTP_request_is_received",
+            "paths",
+            "invoke",
+            "reports",
+            "{{id}}"
+          ],
+          "query": [
+            {
+              "key": "api-version",
+              "value": "2016-10-01"
+            },
+            {
+              "key": "sp",
+              "value": "%2Ftriggers%2FWhen_an_HTTP_request_is_received%2Frun"
+            },
+            {
+              "key": "sv",
+              "value": "1.0"
+            },
+            {
+              "key": "sig",
+              "value": "IzasKJK6TwyAtf3LX_NnVVJzFmfl77q62GH_hsF-Lg4"
+            },
+            {
+              "key": "pk",
+              "value": "belfast"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "UTR - Update/Triage Report",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"status\": \"assigned\",\r\n    \"triage\": {\r\n        \"severity\": \"high\",\r\n        \"triagedBy\": \"TL\",\r\n        \"notes\": \"Crew 7 sent\"\r\n    }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://prod-25.germanywestcentral.logic.azure.com/workflows/46f28a90be9e44418165d2b5a940e604/triggers/When_an_HTTP_request_is_received/paths/invoke/reports/{{id}}?api-version=2016-10-01&sp=%2Ftriggers%2FWhen_an_HTTP_request_is_received%2Frun&sv=1.0&sig=ZZCs9MPOXMaJBZeFD5SbbgIBPvaVpZP368ocB_yy_PE&pk=belfast",
+          "protocol": "https",
+          "host": [
+            "prod-25",
+            "germanywestcentral",
+            "logic",
+            "azure",
+            "com"
+          ],
+          "path": [
+            "workflows",
+            "46f28a90be9e44418165d2b5a940e604",
+            "triggers",
+            "When_an_HTTP_request_is_received",
+            "paths",
+            "invoke",
+            "reports",
+            "{{id}}"
+          ],
+          "query": [
+            {
+              "key": "api-version",
+              "value": "2016-10-01"
+            },
+            {
+              "key": "sp",
+              "value": "%2Ftriggers%2FWhen_an_HTTP_request_is_received%2Frun"
+            },
+            {
+              "key": "sv",
+              "value": "1.0"
+            },
+            {
+              "key": "sig",
+              "value": "ZZCs9MPOXMaJBZeFD5SbbgIBPvaVpZP368ocB_yy_PE"
+            },
+            {
+              "key": "pk",
+              "value": "belfast"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "DLR - Delete Report",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "https://prod-21.germanywestcentral.logic.azure.com/workflows/01caaec282484764801f68b391ffff58/triggers/When_an_HTTP_request_is_received/paths/invoke/reports/{{id}}?api-version=2016-10-01&sp=%2Ftriggers%2FWhen_an_HTTP_request_is_received%2Frun&sv=1.0&sig=ZG0AAbNETbHLeYwLJAjKHI2zSJfjOYjnxu3VKUQEVnc&pk=belfast",
+          "protocol": "https",
+          "host": [
+            "prod-21",
+            "germanywestcentral",
+            "logic",
+            "azure",
+            "com"
+          ],
+          "path": [
+            "workflows",
+            "01caaec282484764801f68b391ffff58",
+            "triggers",
+            "When_an_HTTP_request_is_received",
+            "paths",
+            "invoke",
+            "reports",
+            "{{id}}"
+          ],
+          "query": [
+            {
+              "key": "api-version",
+              "value": "2016-10-01"
+            },
+            {
+              "key": "sp",
+              "value": "%2Ftriggers%2FWhen_an_HTTP_request_is_received%2Frun"
+            },
+            {
+              "key": "sv",
+              "value": "1.0"
+            },
+            {
+              "key": "sig",
+              "value": "ZG0AAbNETbHLeYwLJAjKHI2zSJfjOYjnxu3VKUQEVnc"
+            },
+            {
+              "key": "pk",
+              "value": "belfast"
+            }
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "id",
+      "value": ""
+    }
+  ]
+}

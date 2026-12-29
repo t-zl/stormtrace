@@ -1,0 +1,65 @@
+# StormTrace – Azure DevOps CI/CD pipeline for the Next.js front end
+# Builds the static site on every push to main, publishes it as an artifact,
+# and (bonus) deploys it to the storage account's static website ($web).
+
+trigger:
+  branches:
+    include:
+      - main
+  paths:
+    include:
+      - frontend/*
+      - azure-pipelines.yml
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  storageAccount: ststormtrace911342
+  # Secret pipeline variables (set in the Azure DevOps UI, not in this file):
+  # RUPS_URL, RAR_URL, ROR_URL, UTR_URL, DLR_URL, STORAGE_KEY
+
+steps:
+  # 1. Install the Node.js version the app was built with
+  - task: NodeTool@0
+    displayName: Install Node.js 20
+    inputs:
+      versionSpec: '20.x'
+
+  # 2. Install dependencies exactly as locked in package-lock.json
+  - script: npm ci
+    displayName: Install dependencies
+    workingDirectory: frontend
+
+  # 3. Build the static export (creates frontend/out)
+  #    Secret variables must be mapped into env explicitly.
+  - script: npm run build
+    displayName: Build static site (next build -> out/)
+    workingDirectory: frontend
+    env:
+      NEXT_PUBLIC_RUPS_URL: $(RUPS_URL)
+      NEXT_PUBLIC_RAR_URL: $(RAR_URL)
+      NEXT_PUBLIC_ROR_URL: $(ROR_URL)
+      NEXT_PUBLIC_UTR_URL: $(UTR_URL)
+      NEXT_PUBLIC_DLR_URL: $(DLR_URL)
+
+  # 4. Publish the built site as a pipeline artifact (the "working build")
+  - task: PublishPipelineArtifact@1
+    displayName: Publish build artifact
+    inputs:
+      targetPath: frontend/out
+      artifact: stormtrace-site
+
+  # 5. BONUS: deploy the build to Azure Storage static website hosting ($web)
+  #    Uses the storage account key, so no Azure service connection is needed.
+  - script: |
+      az storage blob upload-batch \
+        --account-name $(storageAccount) \
+        --account-key "$STORAGE_KEY" \
+        --destination '$web' \
+        --source frontend/out \
+        --overwrite
+    displayName: Deploy to $web (static website)
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    env:
+      STORAGE_KEY: $(STORAGE_KEY)
