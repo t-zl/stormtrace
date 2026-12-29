@@ -1,0 +1,35 @@
+// Shape of a report as stored in Cosmos DB and returned by the Logic Apps.
+// Cosmos system fields (_rid, _etag, _ts, ...) are ignored on purpose.
+import type { Category, CouncilArea, MediaType, Moderation, Severity, Status } from "./constants";
+
+// Triage details added by a council officer (set through UTR).
+export interface Triage {
+  severity: Severity;
+  triagedBy: string;
+  notes: string;
+  updatedAt: string;
+}
+
+export interface Report {
+  id: string;
+  pk: CouncilArea; // council area (partition key)
+  fileName: string;
+  filePath: string;
+  fileLocator: string; // private blob URL: never shown as a link
+  mediaType: MediaType;
+  contentType: string;
+  sizeBytes: number;
+  userID: string;
+  userName: string;
+  category: Category;
+  description: string;
+  lat: number | null;
+  lng: number | null;
+  status: Status;
+  moderation: Moderation;
+  suggestedCategory: Category | null;
+  createdAt: string;
+  triage: Triage | null;
+  // Only returned by ROR (get one report). Short-lived SAS link, about 15 minutes.
+  mediaUrl?: string;
+}

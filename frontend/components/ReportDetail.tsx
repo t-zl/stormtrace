@@ -1,0 +1,181 @@
+"use client";
+
+// Detail panel for one report. Calls ROR (get one) for the selected report and shows the
+// media plus all its fields. The parent gives this component a `key` per report, so each
+// selection starts with a fresh loading state.
+// Step 7 adds the triage form (UTR) and the delete button (DLR).
+import { useEffect, useState } from "react";
+import TriageForm from "@/components/TriageForm";
+import { deleteReport, getReport } from "@/lib/api";
+import { CATEGORIES, COUNCIL_AREAS, MODERATIONS, SEVERITIES, STATUSES, labelFor, type CouncilArea } from "@/lib/constants";
+import type { Report } from "@/lib/types";
+
+interface ReportDetailProps {
+  id: string;
+  pk: CouncilArea;
+  onClose: () => void;
+  onUpdated: (report: Report) => void; // tells the list about a saved triage change
+  onDeleted: (id: string) => void; // tells the list the report is gone
+}
+
+// Show file sizes as KB or MB so they are easy to read.
+function formatBytes(bytes: number): string {
+  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  return `${Math.round(bytes / 1024)} KB`;
+}
+
+export default function ReportDetail({ id, pk, onClose, onUpdated, onDeleted }: ReportDetailProps) {
+  const [report, setReport] = useState<Report | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  // ROR needs both the id (in the URL path) and the council area (pk query param).
+  // Set state only in the promise callbacks, not synchronously in the effect.
+  useEffect(() => {
+    getReport(id, pk)
+      .then((loaded) => setReport(loaded))
+      .catch((err: unknown) => setError(err instanceof Error ? err.message : "Could not load this report."))
+      .finally(() => setLoading(false));
+  }, [id, pk]);
+
+  // After a triage save: show the new values here and update the list.
+  function handleSaved(updated: Report) {
+    setReport(updated);
+    onUpdated(updated);
+  }
+
+  // DLR - Delete. Asks for confirmation first, because the delete cannot be undone.
+  function handleDelete() {
+    if (!report) return;
+    if (!window.confirm("Delete this report? This cannot be undone.")) return;
+
+    setDeleting(true);
+    setDeleteError(null);
+    deleteReport(report.id, report.pk)
+      .then(() => onDeleted(report.id)) // on success the parent removes this panel
+      .catch((err: unknown) => {
+        setDeleteError(err instanceof Error ? err.message : "Could not delete this report.");
+        setDeleting(false);
+      });
+  }
+
+  return (
+    <div className="detail">
+      <div className="detail-header">
+        <h2>Report detail</h2>
+        <button type="button" className="button button-secondary" onClick={onClose}>
+          Close
+        </button>
+      </div>
+
+      {loading && <p className="muted">Loading report…</p>}
+
+      {error && (
+        <p className="message message-error" role="alert">
+          {error}
+        </p>
+      )}
+
+      {report && (
+        <>
+          {/* Media comes from mediaUrl (a temporary SAS link from ROR), never from fileLocator.
+              The storage container is private, so fileLocator would not open in a browser. */}
+          {report.mediaUrl ? (
+            <div className="detail-media">
+              {report.mediaType === "video" ? (
+                <video className="preview" src={report.mediaUrl} controls />
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element -- temporary SAS URL; next/image is not needed
+                <img className="preview" src={report.mediaUrl} alt={`Damage: ${report.description || report.fileName}`} />
+              )}
+              <p className="hint">This media link expires after about 15 minutes. Select the report again to refresh it.</p>
+            </div>
+          ) : (
+            <p className="muted">No media link was returned for this report.</p>
+          )}
+
+          <div className="badges">
+            <span className={`badge badge-status-${report.status}`}>{labelFor(STATUSES, report.status)}</span>
+            <span className={`badge badge-moderation-${report.moderation}`}>{labelFor(MODERATIONS, report.moderation)}</span>
+          </div>
+
+          <dl className="detail-list">
+            <dt>Category</dt>
+            <dd>{labelFor(CATEGORIES, report.category)}</dd>
+
+            {report.suggestedCategory && (
+              <>
+                <dt>Suggested category</dt>
+                <dd>{labelFor(CATEGORIES, report.suggestedCategory)}</dd>
+              </>
+            )}
+
+            <dt>Council area</dt>
+            <dd>{labelFor(COUNCIL_AREAS, report.pk)}</dd>
+
+            <dt>Description</dt>
+            <dd>{report.description || <span className="muted">No description</span>}</dd>
+
+            <dt>Reported by</dt>
+            <dd>
+              {report.userName || <span className="muted">No name given</span>} <span className="muted">({report.userID})</span>
+            </dd>
+
+            <dt>Created</dt>
+            <dd>{new Date(report.createdAt).toLocaleString("en-GB")}</dd>
+
+            <dt>Location</dt>
+            <dd>
+              {report.lat !== null && report.lng !== null ? (
+                `${report.lat.toFixed(5)}, ${report.lng.toFixed(5)}`
+              ) : (
+                <span className="muted">No location given</span>
+              )}
+            </dd>
+
+            <dt>File</dt>
+            <dd>
+              {report.fileName} <span className="muted">({report.contentType}, {formatBytes(report.sizeBytes)})</span>
+            </dd>
+
+            <dt>Report id</dt>
+            <dd className="mono">{report.id}</dd>
+          </dl>
+
+          <h3>Current triage</h3>
+          {report.triage ? (
+            <dl className="detail-list">
+              <dt>Severity</dt>
+              <dd>{labelFor(SEVERITIES, report.triage.severity)}</dd>
+              <dt>Triaged by</dt>
+              <dd>{report.triage.triagedBy}</dd>
+              <dt>Notes</dt>
+              <dd>{report.triage.notes || <span className="muted">No notes</span>}</dd>
+              <dt>Updated</dt>
+              <dd>{new Date(report.triage.updatedAt).toLocaleString("en-GB")}</dd>
+            </dl>
+          ) : (
+            <p className="muted">Not triaged yet.</p>
+          )}
+
+          <h3>Update triage</h3>
+          {/* key = report id, so the form starts from this report's values */}
+          <TriageForm key={report.id} report={report} onSaved={handleSaved} />
+
+          <h3>Delete report</h3>
+          <p className="hint">Removes the report and its media from the council list. This cannot be undone.</p>
+          {deleteError && (
+            <p className="message message-error" role="alert">
+              {deleteError}
+            </p>
+          )}
+          <button type="button" className="button button-danger" onClick={handleDelete} disabled={deleting}>
+            {deleting ? "Deleting…" : "Delete report"}
+          </button>
+        </>
+      )}
+    </div>
+  );
+}

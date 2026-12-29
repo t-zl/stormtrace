@@ -1,0 +1,353 @@
+/* StormTrace theme: navy and orange, from the CW1 slides.
+   All colours live here as CSS variables so they are easy to change in one place. */
+:root {
+  --navy: #0f2841;        /* page background / navbar */
+  --navy-light: #17375a;  /* panels, cards on navy */
+  --orange: #e3742f;      /* buttons, links, highlights, focus outlines */
+  --white: #ffffff;
+  --grey: #d9dde3;        /* borders, muted text */
+  --radius: 8px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* System font stack: no web font download, so the site loads fast and works offline. */
+body {
+  margin: 0;
+  background: var(--navy);
+  color: var(--white);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+}
+
+a {
+  color: var(--orange);
+}
+
+/* Clear keyboard focus outline for accessibility. */
+:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 2px;
+}
+
+/* ---------- Navbar ---------- */
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  padding: 1rem 1.5rem;
+  background: var(--navy-light);
+  border-bottom: 1px solid var(--grey);
+}
+
+.navbar-logo {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--white);
+  text-decoration: none;
+}
+
+.navbar-links {
+  display: flex;
+  gap: 1.25rem;
+}
+
+.navbar-links a {
+  color: var(--white);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.navbar-links a:hover {
+  color: var(--orange);
+}
+
+/* ---------- Page layout ---------- */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+/* Small screens: less padding so the forms and lists have more room. */
+@media (max-width: 599px) {
+  .navbar {
+    padding: 0.75rem 1rem;
+  }
+
+  .container {
+    padding: 1rem;
+  }
+
+  .panel {
+    padding: 1rem;
+  }
+}
+
+.page-title {
+  margin: 0 0 1rem;
+  font-size: 1.75rem;
+}
+
+/* Two columns on desktop, one column on mobile (see media query below). */
+.two-column {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+@media (min-width: 900px) {
+  .two-column {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.panel {
+  background: var(--navy-light);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+}
+
+.muted {
+  color: var(--grey);
+}
+
+/* ---------- Forms ---------- */
+.form {
+  display: grid;
+  gap: 1rem;
+}
+
+.form-field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.form-field label,
+.form-field .label {
+  font-weight: 600;
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  font: inherit;
+  color: var(--white);
+  background: var(--navy);
+  border: 1px solid var(--grey);
+  border-radius: var(--radius);
+}
+
+.form-field textarea {
+  min-height: 6rem;
+  resize: vertical;
+}
+
+.form-field input[type="file"] {
+  padding: 0.5rem;
+}
+
+.hint {
+  font-size: 0.875rem;
+  color: var(--grey);
+}
+
+/* Orange button with navy text (white text on orange has weaker contrast). */
+.button {
+  justify-self: start;
+  padding: 0.65rem 1.25rem;
+  font: inherit;
+  font-weight: 700;
+  color: var(--navy);
+  background: var(--orange);
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.button-secondary {
+  background: transparent;
+  color: var(--white);
+  border: 1px solid var(--grey);
+}
+
+.message {
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+}
+
+.message-success {
+  background: #1d4d33;
+  border: 1px solid #3fa86b;
+}
+
+.message-error {
+  background: #5a1f1f;
+  border: 1px solid #d9534f;
+}
+
+.preview {
+  width: 100%;
+  max-height: 420px;
+  object-fit: contain;
+  border-radius: var(--radius);
+  background: var(--navy);
+}
+
+/* ---------- Triage page ---------- */
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.page-header .page-title {
+  margin: 0;
+}
+
+.filters {
+  display: grid;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.report-list {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.report-card {
+  display: grid;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 1rem;
+  text-align: left;
+  font: inherit;
+  color: var(--white);
+  background: var(--navy);
+  border: 1px solid var(--grey);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.report-card:hover {
+  border-color: var(--orange);
+}
+
+.report-card-selected {
+  border-color: var(--orange);
+  box-shadow: 0 0 0 2px var(--orange);
+}
+
+.report-card-header,
+.report-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.report-card-text {
+  margin: 0;
+}
+
+.badges {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+/* Pills: dark text on light fills so each badge stays readable. */
+.badge {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--navy);
+  background: var(--grey);
+}
+
+.badge-status-new { background: #8ec5ff; }
+.badge-status-in-review { background: #ffd166; }
+.badge-status-assigned { background: #c9a7ff; }
+.badge-status-resolved { background: #7fd9a0; }
+.badge-status-rejected { background: #d7a0a0; }
+
+.badge-moderation-pending { background: var(--grey); }
+.badge-moderation-approved { background: #7fd9a0; }
+.badge-moderation-flagged { background: #ff9b8a; }
+.badge-moderation-manual-review { background: #ffd166; }
+
+/* ---------- Detail panel ---------- */
+.detail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.detail-header h2 {
+  margin: 0;
+}
+
+.detail h3 {
+  margin: 1.25rem 0 0.5rem;
+}
+
+.detail-media {
+  margin-bottom: 1rem;
+}
+
+.detail .badges {
+  margin-bottom: 1rem;
+}
+
+.detail-list {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.5rem 1rem;
+  margin: 0;
+}
+
+.detail-list dt {
+  font-weight: 600;
+  color: var(--grey);
+}
+
+.detail-list dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.85rem;
+}
+
+/* Delete button: red-tinted so it is clearly a destructive action. */
+.button-danger {
+  color: var(--white);
+  background: #b03a3a;
+}
+
+.button-danger:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
