@@ -107,8 +107,17 @@ export default function ReportDetail({ id, pk, onClose, onUpdated, onDeleted }: 
 
             {report.suggestedCategory && (
               <>
-                <dt>Suggested category</dt>
-                <dd>{labelFor(CATEGORIES, report.suggestedCategory)}</dd>
+                <dt>AI suggested category</dt>
+                <dd>
+                  {labelFor(CATEGORIES, report.suggestedCategory)}{" "}
+                  {report.suggestedCategory === report.category ? (
+                    <span className="hint" role="img" aria-label="Matches resident's category">
+                      ✓
+                    </span>
+                  ) : (
+                    <span className="hint">⚠ differs from resident</span>
+                  )}
+                </dd>
               </>
             )}
 
