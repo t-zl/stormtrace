@@ -55,6 +55,18 @@ export const COUNCIL_AREAS = [
   { value: "newry-mourne-down", label: "Newry, Mourne & Down" },
 ] as const;
 
+// Names for the language codes the translation step can detect. Other codes are shown as they are.
+export const LANGUAGE_NAMES: Record<string, string> = {
+  ga: "Irish",
+  pl: "Polish",
+  lt: "Lithuanian",
+  ro: "Romanian",
+  pt: "Portuguese",
+  fr: "French",
+  de: "German",
+  es: "Spanish",
+};
+
 // Union types derived from the lists above, so the type and the list can never drift apart.
 export type Category = (typeof CATEGORIES)[number]["value"];
 export type Status = (typeof STATUSES)[number]["value"];

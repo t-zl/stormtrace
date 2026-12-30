@@ -30,6 +30,8 @@ export interface Report {
   category: Category;
   originalCategory?: string; // the resident's own choice; missing if the API did not store it
   description: string;
+  detectedLanguage?: string; // language code of the description, e.g. "pl"
+  descriptionEn?: string; // English translation of the description
   lat: number | null;
   lng: number | null;
   status: Status;

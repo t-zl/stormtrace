@@ -7,7 +7,7 @@
 import { useEffect, useState } from "react";
 import TriageForm from "@/components/TriageForm";
 import { deleteReport, getReport, updateReport } from "@/lib/api";
-import { CATEGORIES, COUNCIL_AREAS, MODERATIONS, SEVERITIES, STATUSES, labelFor, type CouncilArea } from "@/lib/constants";
+import { CATEGORIES, COUNCIL_AREAS, LANGUAGE_NAMES, MODERATIONS, SEVERITIES, STATUSES, labelFor, type CouncilArea } from "@/lib/constants";
 import type { Report } from "@/lib/types";
 
 interface ReportDetailProps {
@@ -211,7 +211,17 @@ export default function ReportDetail({ id, pk, onClose, onUpdated, onDeleted }: 
             <dd>{labelFor(COUNCIL_AREAS, report.pk)}</dd>
 
             <dt>Description</dt>
-            <dd>{report.description || <span className="muted">No description</span>}</dd>
+            <dd>
+              {report.description || <span className="muted">No description</span>}
+              {report.detectedLanguage && report.detectedLanguage !== "en" && report.descriptionEn && (
+                <>
+                  <p className="hint">
+                    Translated from {LANGUAGE_NAMES[report.detectedLanguage] ?? report.detectedLanguage}:
+                  </p>
+                  <p>{report.descriptionEn}</p>
+                </>
+              )}
+            </dd>
 
             <dt>Reported by</dt>
             <dd>
