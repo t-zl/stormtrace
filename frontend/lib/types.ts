@@ -35,6 +35,7 @@ export interface Report {
   status: Status;
   moderation: Moderation;
   suggestedCategory: Category | null;
+  aiDecision?: "accepted" | "declined"; // officer's answer to the suggestion; missing = not reviewed
   aiTags?: AiTag[] | null; // missing on reports made before AI tagging was added
   createdAt: string;
   triage: Triage | null;

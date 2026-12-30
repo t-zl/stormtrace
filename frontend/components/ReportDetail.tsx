@@ -30,8 +30,8 @@ export default function ReportDetail({ id, pk, onClose, onUpdated, onDeleted }: 
   const [error, setError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
-  const [accepting, setAccepting] = useState(false);
-  const [acceptError, setAcceptError] = useState<string | null>(null);
+  const [deciding, setDeciding] = useState<"accepted" | "declined" | null>(null); // the answer being saved
+  const [decisionError, setDecisionError] = useState<string | null>(null);
 
   // ROR needs both the id (in the URL path) and the council area (pk query param).
   // Set state only in the promise callbacks, not synchronously in the effect.
@@ -48,30 +48,34 @@ export default function ReportDetail({ id, pk, onClose, onUpdated, onDeleted }: 
     onUpdated(updated);
   }
 
-  // UTR - Update. Changes the category to the AI suggestion and keeps the saved status and triage.
-  async function handleAcceptSuggestion() {
+  // UTR - Update. Saves the officer's answer to the AI suggestion and keeps the saved status and triage.
+  // Only accepting changes the category.
+  async function handleDecision(decision: "accepted" | "declined") {
     if (!report?.suggestedCategory) return;
     const { status, triage, suggestedCategory } = report;
 
-    setAccepting(true);
-    setAcceptError(null);
+    setDeciding(decision);
+    setDecisionError(null);
     try {
       await updateReport(report.id, report.pk, {
         status,
         // Send only the fields UTR accepts (updatedAt is set by the server).
         triage: triage && { severity: triage.severity, triagedBy: triage.triagedBy, notes: triage.notes },
-        category: suggestedCategory,
+        aiDecision: decision,
+        ...(decision === "accepted" && { category: suggestedCategory }),
       });
       // Load the report again (ROR), which also gives a new media link.
       const refreshed = await getReport(report.id, report.pk);
       handleSaved(refreshed);
-      if (refreshed.category !== suggestedCategory) {
-        setAcceptError("The update was sent, but the category did not change.");
+      if (decision === "accepted" && refreshed.category !== suggestedCategory) {
+        setDecisionError("The update was sent, but the category did not change.");
+      } else if (decision === "declined" && refreshed.aiDecision !== "declined") {
+        setDecisionError("The update was sent, but the decision was not saved.");
       }
     } catch (err) {
-      setAcceptError(err instanceof Error ? err.message : "Could not accept the suggestion.");
+      setDecisionError(err instanceof Error ? err.message : "Could not save the decision.");
     } finally {
-      setAccepting(false);
+      setDeciding(null);
     }
   }
 
@@ -92,6 +96,10 @@ export default function ReportDetail({ id, pk, onClose, onUpdated, onDeleted }: 
 
   // The category the resident chose, before any accepted suggestion changed it.
   const residentCategory = report?.originalCategory ?? report?.category;
+  // Reports accepted before aiDecision was added have no decision, but their category was changed to the suggestion.
+  const suggestionAccepted =
+    report?.aiDecision === "accepted" ||
+    (!report?.aiDecision && report?.category === report?.suggestedCategory && residentCategory !== report?.suggestedCategory);
 
   return (
     <div className="detail">
@@ -154,21 +162,42 @@ export default function ReportDetail({ id, pk, onClose, onUpdated, onDeleted }: 
               )}
 
               {/* "other" means the AI found nothing specific, so there is nothing to match or accept. */}
-              {report.suggestedCategory === "other" ? null : residentCategory === report.suggestedCategory ? (
-                <p className="hint">✓ Matches resident&apos;s category</p>
-              ) : report.category === report.suggestedCategory ? (
+              {report.suggestedCategory === "other" ? null : suggestionAccepted ? (
                 <p className="hint">
-                  ✓ Suggestion accepted – category changed from {labelFor(CATEGORIES, residentCategory ?? "")}
+                  ✓ Suggestion accepted
+                  {/* Without originalCategory the old category is unknown, so leave it out. */}
+                  {residentCategory &&
+                    residentCategory !== report.suggestedCategory &&
+                    ` – category changed from ${labelFor(CATEGORIES, residentCategory)}`}
                 </p>
+              ) : report.aiDecision === "declined" ? (
+                <p className="hint">✗ Suggestion declined – kept resident&apos;s category</p>
+              ) : residentCategory === report.suggestedCategory ? (
+                <p className="hint">✓ Matches resident&apos;s category</p>
               ) : (
-                <button type="button" className="button" onClick={handleAcceptSuggestion} disabled={accepting}>
-                  {accepting ? "Accepting…" : "Accept suggestion"}
-                </button>
+                <div className="ai-actions">
+                  <button
+                    type="button"
+                    className="button"
+                    onClick={() => handleDecision("accepted")}
+                    disabled={deciding !== null}
+                  >
+                    {deciding === "accepted" ? "Accepting…" : "Accept suggestion"}
+                  </button>
+                  <button
+                    type="button"
+                    className="button button-secondary"
+                    onClick={() => handleDecision("declined")}
+                    disabled={deciding !== null}
+                  >
+                    {deciding === "declined" ? "Saving…" : "Keep resident's category"}
+                  </button>
+                </div>
               )}
 
-              {acceptError && (
+              {decisionError && (
                 <p className="message message-error" role="alert">
-                  {acceptError}
+                  {decisionError}
                 </p>
               )}
             </section>
