@@ -141,6 +141,27 @@ export default function ReportDetail({ id, pk, onClose, onUpdated, onDeleted }: 
             <span className={`badge badge-moderation-${report.moderation}`}>{labelFor(MODERATIONS, report.moderation)}</span>
           </div>
 
+          <section className="description-card" aria-labelledby="description-title">
+            <h3 id="description-title">Resident&apos;s description</h3>
+            {report.description ? (
+              <p className="description-text">“{report.description}”</p>
+            ) : (
+              <p className="muted">No description provided</p>
+            )}
+
+            {report.description && report.detectedLanguage && report.detectedLanguage !== "en" && report.descriptionEn && (
+              <>
+                <span className="lang-badge">
+                  Translated from {LANGUAGE_NAMES[report.detectedLanguage] ?? report.detectedLanguage}
+                </span>
+                <div className="translation-box">
+                  <p className="hint">English translation</p>
+                  <p className="description-text">“{report.descriptionEn}”</p>
+                </div>
+              </>
+            )}
+          </section>
+
           {report.suggestedCategory && (
             <section className="ai-box" aria-labelledby="ai-suggestion-title">
               <h3 id="ai-suggestion-title">AI suggestion</h3>
@@ -209,19 +230,6 @@ export default function ReportDetail({ id, pk, onClose, onUpdated, onDeleted }: 
 
             <dt>Council area</dt>
             <dd>{labelFor(COUNCIL_AREAS, report.pk)}</dd>
-
-            <dt>Description</dt>
-            <dd>
-              {report.description || <span className="muted">No description</span>}
-              {report.detectedLanguage && report.detectedLanguage !== "en" && report.descriptionEn && (
-                <>
-                  <p className="hint">
-                    Translated from {LANGUAGE_NAMES[report.detectedLanguage] ?? report.detectedLanguage}:
-                  </p>
-                  <p>{report.descriptionEn}</p>
-                </>
-              )}
-            </dd>
 
             <dt>Reported by</dt>
             <dd>
