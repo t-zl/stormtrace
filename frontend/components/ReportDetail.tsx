@@ -90,6 +90,9 @@ export default function ReportDetail({ id, pk, onClose, onUpdated, onDeleted }: 
       });
   }
 
+  // The category the resident chose, before any accepted suggestion changed it.
+  const residentCategory = report?.originalCategory ?? report?.category;
+
   return (
     <div className="detail">
       <div className="detail-header">
@@ -133,7 +136,11 @@ export default function ReportDetail({ id, pk, onClose, onUpdated, onDeleted }: 
           {report.suggestedCategory && (
             <section className="ai-box" aria-labelledby="ai-suggestion-title">
               <h3 id="ai-suggestion-title">AI suggestion</h3>
-              <p className="ai-box-category">{labelFor(CATEGORIES, report.suggestedCategory)}</p>
+              <p className="ai-box-category">
+                {report.suggestedCategory === "other"
+                  ? "No confident damage category detected"
+                  : labelFor(CATEGORIES, report.suggestedCategory)}
+              </p>
 
               {report.aiTags && report.aiTags.length > 0 && (
                 <div className="ai-tags">
@@ -146,8 +153,13 @@ export default function ReportDetail({ id, pk, onClose, onUpdated, onDeleted }: 
                 </div>
               )}
 
-              {report.suggestedCategory === report.category ? (
+              {/* "other" means the AI found nothing specific, so there is nothing to match or accept. */}
+              {report.suggestedCategory === "other" ? null : residentCategory === report.suggestedCategory ? (
                 <p className="hint">✓ Matches resident&apos;s category</p>
+              ) : report.category === report.suggestedCategory ? (
+                <p className="hint">
+                  ✓ Suggestion accepted – category changed from {labelFor(CATEGORIES, residentCategory ?? "")}
+                </p>
               ) : (
                 <button type="button" className="button" onClick={handleAcceptSuggestion} disabled={accepting}>
                   {accepting ? "Accepting…" : "Accept suggestion"}

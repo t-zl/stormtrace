@@ -28,6 +28,7 @@ export interface Report {
   userID: string;
   userName: string;
   category: Category;
+  originalCategory?: string; // the resident's own choice; missing if the API did not store it
   description: string;
   lat: number | null;
   lng: number | null;
