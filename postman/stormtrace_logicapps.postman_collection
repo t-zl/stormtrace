@@ -219,7 +219,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"status\": \"assigned\",\r\n    \"triage\": {\r\n        \"severity\": \"high\",\r\n        \"triagedBy\": \"TL\",\r\n        \"notes\": \"Crew 7 sent\"\r\n    }\r\n}",
+          "raw": "{\r\n    \"status\": \"assigned\",\r\n    \"triage\": {\r\n        \"severity\": \"high\",\r\n        \"triagedBy\": \"John\",\r\n        \"notes\": \"Crew 7 sent\"\r\n    }\r\n}",
           "options": {
             "raw": {
               "language": "json"

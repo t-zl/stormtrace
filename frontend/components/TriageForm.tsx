@@ -74,7 +74,7 @@ export default function TriageForm({ report, onSaved }: TriageFormProps) {
 
       <div className="form-field">
         <label htmlFor="triage-by">Triaged by</label>
-        <input id="triage-by" type="text" value={triagedBy} onChange={(e) => setTriagedBy(e.target.value)} placeholder="For example: TL" />
+        <input id="triage-by" type="text" value={triagedBy} onChange={(e) => setTriagedBy(e.target.value)} placeholder="For example: John Smith" />
       </div>
 
       <div className="form-field">
