@@ -6,7 +6,7 @@
 // Step 7 adds the triage form (UTR) and the delete button (DLR).
 import { useEffect, useState } from "react";
 import TriageForm from "@/components/TriageForm";
-import { deleteReport, getReport } from "@/lib/api";
+import { deleteReport, getReport, updateReport } from "@/lib/api";
 import { CATEGORIES, COUNCIL_AREAS, MODERATIONS, SEVERITIES, STATUSES, labelFor, type CouncilArea } from "@/lib/constants";
 import type { Report } from "@/lib/types";
 
@@ -30,6 +30,8 @@ export default function ReportDetail({ id, pk, onClose, onUpdated, onDeleted }: 
   const [error, setError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [accepting, setAccepting] = useState(false);
+  const [acceptError, setAcceptError] = useState<string | null>(null);
 
   // ROR needs both the id (in the URL path) and the council area (pk query param).
   // Set state only in the promise callbacks, not synchronously in the effect.
@@ -44,6 +46,33 @@ export default function ReportDetail({ id, pk, onClose, onUpdated, onDeleted }: 
   function handleSaved(updated: Report) {
     setReport(updated);
     onUpdated(updated);
+  }
+
+  // UTR - Update. Changes the category to the AI suggestion and keeps the saved status and triage.
+  async function handleAcceptSuggestion() {
+    if (!report?.suggestedCategory) return;
+    const { status, triage, suggestedCategory } = report;
+
+    setAccepting(true);
+    setAcceptError(null);
+    try {
+      await updateReport(report.id, report.pk, {
+        status,
+        // Send only the fields UTR accepts (updatedAt is set by the server).
+        triage: triage && { severity: triage.severity, triagedBy: triage.triagedBy, notes: triage.notes },
+        category: suggestedCategory,
+      });
+      // Load the report again (ROR), which also gives a new media link.
+      const refreshed = await getReport(report.id, report.pk);
+      handleSaved(refreshed);
+      if (refreshed.category !== suggestedCategory) {
+        setAcceptError("The update was sent, but the category did not change.");
+      }
+    } catch (err) {
+      setAcceptError(err instanceof Error ? err.message : "Could not accept the suggestion.");
+    } finally {
+      setAccepting(false);
+    }
   }
 
   // DLR - Delete. Asks for confirmation first, because the delete cannot be undone.
@@ -101,25 +130,41 @@ export default function ReportDetail({ id, pk, onClose, onUpdated, onDeleted }: 
             <span className={`badge badge-moderation-${report.moderation}`}>{labelFor(MODERATIONS, report.moderation)}</span>
           </div>
 
+          {report.suggestedCategory && (
+            <section className="ai-box" aria-labelledby="ai-suggestion-title">
+              <h3 id="ai-suggestion-title">AI suggestion</h3>
+              <p className="ai-box-category">{labelFor(CATEGORIES, report.suggestedCategory)}</p>
+
+              {report.aiTags && report.aiTags.length > 0 && (
+                <div className="ai-tags">
+                  <span className="hint">Based on:</span>
+                  {report.aiTags.map((tag) => (
+                    <span key={tag.name} className="chip">
+                      {tag.name} {Math.round(tag.confidence * 100)}%
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              {report.suggestedCategory === report.category ? (
+                <p className="hint">✓ Matches resident&apos;s category</p>
+              ) : (
+                <button type="button" className="button" onClick={handleAcceptSuggestion} disabled={accepting}>
+                  {accepting ? "Accepting…" : "Accept suggestion"}
+                </button>
+              )}
+
+              {acceptError && (
+                <p className="message message-error" role="alert">
+                  {acceptError}
+                </p>
+              )}
+            </section>
+          )}
+
           <dl className="detail-list">
             <dt>Category</dt>
             <dd>{labelFor(CATEGORIES, report.category)}</dd>
-
-            {report.suggestedCategory && (
-              <>
-                <dt>AI suggested category</dt>
-                <dd>
-                  {labelFor(CATEGORIES, report.suggestedCategory)}{" "}
-                  {report.suggestedCategory === report.category ? (
-                    <span className="hint" role="img" aria-label="Matches resident's category">
-                      ✓
-                    </span>
-                  ) : (
-                    <span className="hint">⚠ differs from resident</span>
-                  )}
-                </dd>
-              </>
-            )}
 
             <dt>Council area</dt>
             <dd>{labelFor(COUNCIL_AREAS, report.pk)}</dd>

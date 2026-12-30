@@ -21,14 +21,15 @@ export interface NewReportInput {
   lng: number | null;
 }
 
-// Data the Triage form sends to UTR (JSON body).
+// Data sent to UTR (JSON body) by the Triage form and the "Accept suggestion" button.
 export interface TriageUpdate {
   status: Status;
   triage: {
     severity: Severity;
     triagedBy: string;
     notes: string;
-  };
+  } | null; // null = not triaged yet (accepting a suggestion does not need a triage decision)
+  category?: Category; // only sent when the category should change
 }
 
 // Stop early with a clear message if a URL is missing from .env.local.

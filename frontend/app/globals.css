@@ -319,6 +319,40 @@ a {
   margin-bottom: 1rem;
 }
 
+/* AI suggestion: suggested category, the tags behind it and the accept button. */
+.ai-box {
+  display: grid;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+  padding: 1rem;
+  background: var(--navy);
+  border: 1px solid var(--grey);
+  border-radius: var(--radius);
+}
+
+.ai-box h3,
+.ai-box p {
+  margin: 0;
+}
+
+.ai-box-category {
+  font-weight: 600;
+}
+
+.ai-tags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.chip {
+  padding: 0.1rem 0.5rem;
+  font-size: 0.75rem;
+  border: 1px solid var(--grey);
+  border-radius: 999px;
+}
+
 .detail-list {
   display: grid;
   grid-template-columns: max-content 1fr;

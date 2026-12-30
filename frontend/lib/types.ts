@@ -10,6 +10,12 @@ export interface Triage {
   updatedAt: string;
 }
 
+// One label the AI image analysis found in the photo.
+export interface AiTag {
+  name: string;
+  confidence: number; // 0 to 1
+}
+
 export interface Report {
   id: string;
   pk: CouncilArea; // council area (partition key)
@@ -28,6 +34,7 @@ export interface Report {
   status: Status;
   moderation: Moderation;
   suggestedCategory: Category | null;
+  aiTags?: AiTag[] | null; // missing on reports made before AI tagging was added
   createdAt: string;
   triage: Triage | null;
   // Only returned by ROR (get one report). Short-lived SAS link, about 15 minutes.
